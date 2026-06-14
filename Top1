@@ -1,0 +1,256 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "SPEED EVOLVE SCRIPT.",
+   Icon = 0, -- Icon in Topbar. Can use Lucide Icons (string) or Roblox Image (number). 0 to use no icon (default).
+   LoadingTitle = "Rayfield Interface Suite",
+   LoadingSubtitle = "By Tyking Hub",
+   ShowText = "Rayfield", -- for mobile users to unhide Rayfield, change if you'd like
+   Theme = "Default", -- Check https://sirius.menu
+
+   ToggleUIKeybind = "K", -- The keybind to toggle the UI visibility (string like "K" or Enum.KeyCode)
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false, -- Prevents Rayfield from emitting warnings when the script has a version mismatch with the interface.
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil, -- Create a custom folder for your hub/game
+      FileName = "Tyking Hub"
+   },
+
+   Discord = {
+      Enabled = true, -- Prompt the user to join your Discord server if their executor supports it
+      Invite = "https://discord.gg", -- The Discord invite code, do not include Discord.gg/. E.g. Discord.gg/ABCD would be ABCD
+      RememberJoins = true -- Set this to false to make them join the Discord every time they load it up
+   },
+
+   KeySystem = true, -- Set this to true to use our key system
+   KeySettings = {
+      Title = "Escape Backrooms +1",
+      Subtitle = "Key System",
+      Note = "Key in discord!gg/reYxXBkuU", -- Use this to tell the user how to get a key
+      FileName = "Key", -- It is recommended to use something unique, as other scripts using Rayfield may overwrite your key file
+      SaveKey = false, -- The user's key will be saved, but if you change the key, they will be unable to use your script
+      GrabKeyFromSite = false, -- If this is true, set Key below to the RAW site you would like Rayfield to get the key from
+      Key = {"123"} -- List of keys that the system will accept, can be RAW file links (pastebin, github, etc.) or simple strings ("hello", "key22")
+   }
+})
+
+local MainTab = Window:CreateTab("Basic", nil) -- Title, Image
+local MainSection = MainTab:CreateSection("Basic Scripts.")
+
+local Button = MainTab:CreateButton({
+   Name = "Auto Rebirth.",
+   Callback = function()
+        local _G = _G or {}
+_G.AutoRebirth = true
+task.spawn(function()
+    local Player = game.Players.LocalPlayer
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    while true do
+        if not _G.AutoRebirth then
+            break
+        end
+        task.wait(0.1)
+        local leaderstats = Player:FindFirstChild("leaderstats")
+        local speed = leaderstats and (leaderstats:FindFirstChild("Speed") or leaderstats:FindFirstChild("Steps"))
+        local rebirths = leaderstats and leaderstats:FindFirstChild("Rebirths")
+        if speed and rebirths then
+            local speedNeeded = 1000 + (rebirths.Value * 500)
+            if speed.Value >= speedNeeded then
+                local RebirthRemote = ReplicatedStorage:FindFirstChild("Rebirth") 
+                    or ReplicatedStorage:FindFirstChild("RequestRebirth")
+                    or ReplicatedStorage:FindFirstChild("DoRebirth")
+                    or (ReplicatedStorage:FindFirstChild("Remotes") and ReplicatedStorage.Remotes:FindFirstChild("Rebirth"))
+                    or (ReplicatedStorage:FindFirstChild("Events") and ReplicatedStorage.Events:FindFirstChild("Rebirth"))
+                if RebirthRemote and RebirthRemote:IsA("RemoteEvent") then
+                    RebirthRemote:FireServer()
+                else
+                    local RebirthFunction = ReplicatedStorage:FindFirstChild("RebirthFunction")
+                    if RebirthFunction and RebirthFunction:IsA("RemoteFunction") then
+                        RebirthFunction:InvokeServer(1)
+                    end
+                end
+            end
+        else
+            local RebirthRemote = ReplicatedStorage:FindFirstChild("Rebirth") 
+                or ReplicatedStorage:FindFirstChild("RequestRebirth")
+                or ReplicatedStorage:FindFirstChild("DoRebirth")
+                or (ReplicatedStorage:FindFirstChild("Remotes") and ReplicatedStorage.Remotes:FindFirstChild("Rebirth"))
+                or (ReplicatedStorage:FindFirstChild("Events") and ReplicatedStorage.Events:FindFirstChild("Rebirth"))
+            if RebirthRemote and RebirthRemote:IsA("RemoteEvent") then
+                RebirthRemote:FireServer()
+            else
+                local RebirthFunction = ReplicatedStorage:FindFirstChild("RebirthFunction")
+                if RebirthFunction and RebirthFunction:IsA("RemoteFunction") then
+                    RebirthFunction:InvokeServer(1)
+                end
+            end
+        end
+    end
+end)
+   end,
+})
+      
+local Button = MainTab:CreateButton({
+   Name = "Disable auto rebirth",
+   Callback = function()
+        local _G = _G or {}
+_G.AutoRebirth = false
+   end,
+})     
+      
+local Button = MainTab:CreateButton({
+   Name = "Auto walk",
+   Callback = function()
+        local _G = _G or {}
+_G.AutoWalk = true
+task.spawn(function()
+    local Player = game.Players.LocalPlayer
+    while true do
+        if not _G.AutoWalk then
+            break
+        end
+        task.wait(0.01)
+        local Character = Player.Character
+        local HRP = Character and Character:FindFirstChild("HumanoidRootPart")
+        if HRP then
+            HRP.CFrame = HRP.CFrame * CFrame.new(0, 0, 0.05)
+            task.wait(0.01)
+            HRP.CFrame = HRP.CFrame * CFrame.new(0, 0, -0.05)
+        end
+    end
+end)
+   end,
+})      
+      
+local Button = MainTab:CreateButton({
+   Name = "Disable Anti Walk",
+   Callback = function()
+        local _G = _G or {}
+_G.AutoWalk = false
+   end,
+})      
+      
+local Button = MainTab:CreateButton({
+   Name = "Anti AFK",
+   Callback = function()
+        local _G = _G or {}
+_G.AntiAFK = true
+task.spawn(function()
+    local Player = game.Players.LocalPlayer
+    local VirtualUser = game:GetService("VirtualUser")
+    while true do
+        if not _G.AntiAFK then
+            break
+        end
+        task.wait(15)
+        if Player and Player:FindFirstChild("PlayerGui") then
+            VirtualUser:CaptureController()
+            VirtualUser:ClickButton2(Vector2.new(0, 0))
+        end
+    end
+end)
+   end,
+})      
+      
+local Button = MainTab:CreateButton({
+   Name = "Disable Anti AFK",
+   Callback = function()
+        local _G = _G or {}
+_G.AntiAFK = false
+   end,
+})      
+      
+local Button = MainTab:CreateButton({
+   Name = "Fps up",
+   Callback = function()
+        local _G = _G or {}
+_G.FPSBoost = true
+task.spawn(function()
+    local lighting = game:GetService("Lighting")
+    local terrain = workspace:FindFirstChildOfClass("Terrain")
+    if terrain then
+        terrain.WaterWaveSize = 0
+        terrain.WaterWaveSpeed = 0
+        terrain.WaterReflectance = 0
+        terrain.WaterDetailSize = 0
+    end
+    lighting.GlobalShadows = false
+    lighting.FogEnd = 9e9
+    settings().Rendering.QualityLevel = 1
+    while true do
+        if not _G.FPSBoost then
+            break
+        end
+        task.wait(2)
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("Part") or obj:IsA("MeshPart") or obj:IsA("UnionOperation") then
+                obj.Material = Enum.Material.SmoothPlastic
+                obj.Reflectance = 0
+            elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Smoke") or obj:IsA("Sparkles") then
+                obj.Enabled = false
+            elseif obj:IsA("Decal") or obj:IsA("Texture") then
+                obj:Destroy()
+            end
+        end
+    end
+end)
+   end,
+})      
+      
+local Dropdown = MainTab:CreateDropdown({
+   Name = "World 1-3",
+   Options = {"World 1", "World 2", "World 3"},
+   CurrentOption = {"World 1"},
+   MultipleOptions = false,
+   Flag = "Select World", -- A flag is the identifier for the configuration file; make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+   Callback = function(Options)
+        local worldSelected = type(Options) == "table" and Options[1] or Options
+        local _G = _G or {}
+        _G.CurrentWorldHatch = worldSelected
+   end,
+})      
+
+local DropdownEggs = MainTab:CreateDropdown({
+   Name = "Select Egg (1-5)",
+   Options = {"Egg 1", "Egg 2", "Egg 3", "Egg 4", "Egg 5"},
+   CurrentOption = {"Egg 1"},
+   MultipleOptions = false,
+   Flag = "SelectedEggPedestal",
+   Callback = function(Options)
+        local eggSelected = type(Options) == "table" and Options[1] or Options
+        local eggNum = tonumber(eggSelected:match("%d+")) or 1
+        local _G = _G or {}
+        _G.CurrentEggIndex = eggNum
+   end,
+})
+
+local ButtonHatchOn = MainTab:CreateButton({
+   Name = "Auto Hatch ON",
+   Callback = function()
+        local _G = _G or {}
+        _G.AutoHatch = true
+        task.spawn(function()
+            local Player = game.Players.LocalPlayer
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            local baseCosts = {10, 50, 250, 1000, 5000}
+            while true do
+                if not _G.AutoHatch then
+                    break
+                end
+                task.wait(0.1)
+                local currentWorld = _G.CurrentWorldHatch or "World 1"
+                local currentEggNum = _G.CurrentEggIndex or 1
+                local worldOffset = 0
+                local multiplier = 1
+                if currentWorld == "World 2" then
+                    worldOffset = 5
+                    multiplier = 50
+                elseif currentWorld == "World 3" then
+                    worldOffset = 10
+                    multiplier = 2500
+                end
+                local targetEggString = "Egg" .. tostring(worldOffset + currentEggNum)
+                local calculatedRequiredWins = (baseCosts[currentEggNum] or 10) * multiplier
